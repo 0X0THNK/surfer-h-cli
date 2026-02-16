@@ -87,6 +87,8 @@ class StartAgentRequest(BaseModel):
     temperature_validation: float = 0.0
 
     headless_browser: bool = False
+    browser_type: str = "chrome"
+    debugger_address: str | None = None
     action_timeout: int = 10
 
 
@@ -148,6 +150,8 @@ class AgentRunner:
         temperature_validation = kwargs.get("temperature_validation", defaults.temperature_validation)
 
         headless_browser = kwargs.get("headless_browser", defaults.headless_browser)
+        browser_type = kwargs.get("browser_type", defaults.browser_type)
+        debugger_address = kwargs.get("debugger_address", defaults.debugger_address)
         action_timeout = kwargs.get("action_timeout", defaults.action_timeout)
 
         trajectory_data: dict[str, Any] = {
@@ -172,6 +176,8 @@ class AgentRunner:
                 "model_name_validation": model_name_validation,
                 "temperature_validation": temperature_validation,
                 "headless_browser": headless_browser,
+                "browser_type": browser_type,
+                "debugger_address": debugger_address,
                 "action_timeout": action_timeout,
             },
         }
@@ -212,6 +218,8 @@ class AgentRunner:
                 "use_validator": use_validator,
                 "model_name_validation": model_name_validation,
                 "headless_browser": headless_browser,
+                "browser_type": browser_type,
+                "debugger_address": debugger_address,
                 "action_timeout": action_timeout,
             },
         }
@@ -259,10 +267,20 @@ class AgentRunner:
             temperature_validation = kwargs.get("temperature_validation", defaults.temperature_validation)
 
             headless_browser = kwargs.get("headless_browser", defaults.headless_browser)
+            browser_type = kwargs.get("browser_type", defaults.browser_type)
+            debugger_address = kwargs.get("debugger_address", defaults.debugger_address)
             action_timeout = kwargs.get("action_timeout", defaults.action_timeout)
 
             browser = surferh.SimpleWebBrowserTools()
-            browser.open_browser(headless=headless_browser, width=1920, height=1080, action_timeout=action_timeout)
+            normalized_browser_type = "chrome" if browser_type == "bluestacks" else browser_type
+            browser.open_browser(
+                headless=headless_browser,
+                width=1920,
+                height=1080,
+                action_timeout=action_timeout,
+                browser_type=normalized_browser_type,
+                debugger_address=debugger_address,
+            )
 
             from openai import OpenAI
 

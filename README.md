@@ -177,6 +177,43 @@ and define the correct base URL
 
 For more information, check out the [H.AI Cookbook](https://github.com/hcompai/hai-cookbook).
 
+
+## BlueStacks and existing browser support
+
+Surfer-H now supports selecting browser runtime with CLI flags:
+
+```bash
+uv run src/surfer_h_cli/surferh.py \
+  --task "..." \
+  --url "https://example.com" \
+  --browser-type chrome
+```
+
+Available values for `--browser-type`:
+- `chrome` (default)
+- `firefox`
+- `bluestacks` (alias of Chrome mode, intended for BlueStacks-hosted browser workflows)
+
+### Attach to an existing Chrome window
+
+If you want Surfer-H to control an already-open Chrome window, start Chrome with remote debugging enabled:
+
+```bash
+google-chrome --remote-debugging-port=9222 --user-data-dir=/tmp/surferh-debug
+```
+
+Then launch Surfer-H and point it to that debugging endpoint:
+
+```bash
+uv run src/surfer_h_cli/surferh.py \
+  --task "..." \
+  --url "https://example.com" \
+  --browser-type chrome \
+  --debugger-address 127.0.0.1:9222
+```
+
+> Note: attaching to an existing browser session is currently supported for Chrome-based sessions.
+
 ## Citation
 
 **BibTeX:**
