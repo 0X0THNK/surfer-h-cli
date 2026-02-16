@@ -164,6 +164,8 @@ def parse_args():
 
     parser.add_argument("--openai-api-key", help="API key for the OpenAI API")
     parser.add_argument("--headless-browser", action="store_true")
+    parser.add_argument("--browser-type", type=str, default="chrome", choices=["chrome", "firefox", "bluestacks"])
+    parser.add_argument("--debugger-address", type=str, default=None, help="Attach to existing Chrome via host:port, e.g. 127.0.0.1:9222")
     parser.add_argument("--action-timeout", type=int, default=10)
 
     return parser.parse_args()
@@ -389,11 +391,14 @@ def agent_loop(
 def main():
     cli_args = parse_args()
     browser = SimpleWebBrowserTools()
+    browser_type = "chrome" if cli_args.browser_type == "bluestacks" else cli_args.browser_type
     browser.open_browser(
         headless=cli_args.headless_browser,
         width=cli_args.browser_width,
         height=cli_args.browser_height,
         action_timeout=cli_args.action_timeout,
+        browser_type=browser_type,
+        debugger_address=cli_args.debugger_address,
     )
 
     (

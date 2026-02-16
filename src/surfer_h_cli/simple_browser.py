@@ -3,7 +3,9 @@ from io import BytesIO
 from PIL import Image
 from pydantic import BaseModel
 from selenium.webdriver import Chrome
+from selenium.webdriver import Firefox
 from selenium.webdriver.chrome.options import Options
+from selenium.webdriver.firefox.options import Options as FirefoxOptions
 from selenium.webdriver.common.action_chains import ActionChains
 from selenium.webdriver.common.by import By
 from selenium.webdriver.common.keys import Keys
@@ -55,27 +57,52 @@ class SimpleWebBrowserTools:
             wait_timeout: Default timeout for waiting operations
         """
 
-    def open_browser(self, headless: bool, width: int, height: int, action_timeout: int, **kwargs):
+    def open_browser(
+        self,
+        headless: bool,
+        width: int,
+        height: int,
+        action_timeout: int,
+        browser_type: str = "chrome",
+        debugger_address: str | None = None,
+        **kwargs,
+    ):
         """Setup the Selenium WebDriver"""
-        options = Options()
-        if headless:
-            options.add_argument("--headless")
-        options.add_argument("--no-sandbox")
-        options.add_argument("--disable-dev-shm-usage")
-        options.add_argument("--disable-gpu")
-        options.add_argument(f"--window-size={width},{height}")
-        options.add_argument("--force-device-scale-factor=1")
-        options.add_argument("--disable-extensions")
-        options.add_argument("--disable-plugins")
-        options.add_argument("--disable-images")
-
         try:
-            self.driver = Chrome(options=options)
+            if browser_type == "chrome":
+                options = Options()
+                if headless:
+                    options.add_argument("--headless")
+                options.add_argument("--no-sandbox")
+                options.add_argument("--disable-dev-shm-usage")
+                options.add_argument("--disable-gpu")
+                options.add_argument(f"--window-size={width},{height}")
+                options.add_argument("--force-device-scale-factor=1")
+                options.add_argument("--disable-extensions")
+                options.add_argument("--disable-plugins")
+                options.add_argument("--disable-images")
+
+                if debugger_address:
+                    options.add_experimental_option("debuggerAddress", debugger_address)
+
+                self.driver = Chrome(options=options)
+            elif browser_type == "firefox":
+                if debugger_address:
+                    raise WebException("Attaching to existing browser is currently only supported for Chrome")
+                options = FirefoxOptions()
+                if headless:
+                    options.add_argument("-headless")
+                self.driver = Firefox(options=options)
+            else:
+                raise WebException(f"Unsupported browser type: {browser_type}")
+
             self.wait = WebDriverWait(self.driver, action_timeout)
             self.headless = headless
             self.width = width
             self.height = height
             self.action_timeout = action_timeout
+            self.browser_type = browser_type
+            self.debugger_address = debugger_address
 
             resize_chrome(self.driver, self.width, self.height)
 
@@ -188,7 +215,12 @@ class SimpleWebBrowserTools:
         if not hasattr(self, "headless"):
             raise ValueError("Browser not initialized")
         self.open_browser(
-            headless=self.headless, width=self.width, height=self.height, action_timeout=self.action_timeout
+            headless=self.headless,
+            width=self.width,
+            height=self.height,
+            action_timeout=self.action_timeout,
+            browser_type=getattr(self, "browser_type", "chrome"),
+            debugger_address=getattr(self, "debugger_address", None),
         )
 
     def screenshot(self) -> Image.Image:
